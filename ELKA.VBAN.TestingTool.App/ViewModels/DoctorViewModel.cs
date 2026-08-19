@@ -137,7 +137,10 @@ public sealed class DoctorViewModel : INotifyPropertyChanged, IDisposable
             .ToArray();
         ReplaceWhenChanged(Devices, devices);
 
-        if (reconnect || now - _lastDeviceScan >= TimeSpan.FromSeconds(5))
+        // Discovery sends standard VBAN service queries. Run it once at startup,
+        // on an explicit stream scan, or when the user requests a device rescan;
+        // continuous probes only create unnecessary network chatter.
+        if (reconnect || _lastDeviceScan == DateTimeOffset.MinValue)
         {
             _deviceDiscovery.Scan(streams, packets);
             _lastDeviceScan = now;
