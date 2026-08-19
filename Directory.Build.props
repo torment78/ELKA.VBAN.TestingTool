@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <ApplicationManifest>$(MSBuildThisFileDirectory)ELKA.VBAN.TestingTool.App\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+</Project>

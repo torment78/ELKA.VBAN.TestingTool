@@ -1,0 +1,526 @@
+<Window x:Class="ELKA.VBAN.TestingTool.App.DoctorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ELKA VBAN TestingTool" Height="820" Width="1400" MinHeight="680" MinWidth="1080"
+        WindowStartupLocation="CenterScreen" Background="#080D18" Foreground="#E5E7EB"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <SolidColorBrush x:Key="PanelBrush" Color="#111827"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#253044"/>
+        <Style TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="MinWidth" Value="118"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="#172033"/>
+            <Setter Property="Foreground" Value="#D1D5DB"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.88"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.72"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.42"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#172033"/>
+            <Setter Property="Foreground" Value="#D1D5DB"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+        </Style>
+        <Style x:Key="FixButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CanFix}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="Background" Value="#121B2D"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="Margin" Value="3,2"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabPill" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabPill" Property="Background" Value="#1E293B"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabPill" Property="Background" Value="#16A34A"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="TabPill" Property="Opacity" Value="0.4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="#3B4A63" CornerRadius="6" Margin="2"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="#0A1020"/>
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="MinWidth" Value="12"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="12"/>
+                    <Setter Property="MinHeight" Value="12"/>
+                    <Setter Property="Width" Value="Auto"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="#0D1422"/>
+            <Setter Property="Foreground" Value="#D1D5DB"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#1F2937"/>
+            <Setter Property="RowBackground" Value="#0D1422"/>
+            <Setter Property="AlternatingRowBackground" Value="#101A2B"/>
+            <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#172033"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="BorderBrush" Value="#253044"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,9"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0D1422" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="28,18">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#2563EB" CornerRadius="5" Width="38" Height="38" Margin="0,0,13,0">
+                        <TextBlock Text="E" Foreground="White" FontSize="21" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="ELKA  /  VBAN TESTINGTOOL" FontSize="19" FontWeight="Bold" Foreground="#F8FAFC"/>
+                        <TextBlock Text="Generic VBAN traffic + VoiceMeeter diagnostics" FontSize="12" Foreground="#64748B"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="SCAN STREAMS" Click="Scan_Click" Style="{StaticResource SecondaryButton}" MinWidth="150" Margin="0,0,10,0"/>
+                    <Button Content="{Binding CaptureActionText}" Click="Capture_Click" Style="{StaticResource PrimaryButton}" MinWidth="190"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+                <Border Grid.Row="1" Background="#0B1220" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="28,12">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="DiagnosisModeButton" Content="VBAN DIAGNOSIS" Click="DiagnosisMode_Click" Style="{StaticResource PrimaryButton}" MinWidth="170" Margin="0,0,10,0"/>
+                <Button x:Name="DevicesModeButton" Content="DEVICES" Click="DevicesMode_Click" Style="{StaticResource SecondaryButton}" MinWidth="140" Margin="0,0,10,0"/>
+                <Button x:Name="NetworkModeButton" Content="NETWORK &amp; FIREWALL" Click="NetworkMode_Click" Style="{StaticResource SecondaryButton}" MinWidth="190" Margin="0,0,10,0"/>
+                <Button x:Name="PeersModeButton" Content="TWO-PC TEST" Click="PeersMode_Click" Style="{StaticResource SecondaryButton}" MinWidth="160"/>
+            </StackPanel>
+        </Border>
+
+        <Grid x:Name="StatusCards" Grid.Row="2" Margin="28,22,28,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.4*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="7" Padding="17">
+                <StackPanel>
+                    <TextBlock Text="VOICEMEETER" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding VoiceMeeterStatus}" Foreground="#E2E8F0" FontSize="14" FontWeight="SemiBold" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="7" Padding="17">
+                <StackPanel>
+                    <TextBlock Text="MONITOR" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding VbanStatus}" Foreground="{Binding VbanStatusColor}" FontSize="15" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="4" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="7" Padding="17">
+                <StackPanel>
+                    <TextBlock Text="VBAN IN · EXTERNAL" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding IncomingPacketCount}" Foreground="#34D399" FontSize="22" FontWeight="Bold" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="6" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="7" Padding="17">
+                <StackPanel>
+                    <TextBlock Text="VBAN OUT · THIS PC" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding OutgoingPacketCount}" Foreground="#60A5FA" FontSize="22" FontWeight="Bold" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="8" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="7" Padding="17">
+                <StackPanel>
+                    <TextBlock Text="PROBLEMS FOUND" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding ProblemCount}" Foreground="#F87171" FontSize="22" FontWeight="Bold" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Margin="28,0,28,18" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8">
+            <TabControl x:Name="MainTabControl" Background="Transparent" BorderThickness="0" Margin="8">
+                <TabItem x:Name="DiagnosisTab" Header="DIAGNOSIS" IsSelected="True">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="10,12,10,10">
+                        <ItemsControl ItemsSource="{Binding Issues}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#0D1422" BorderBrush="{Binding Accent}" BorderThickness="4,0,0,0" CornerRadius="4" Margin="0,0,0,10" Padding="16,14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding SeverityText}" Foreground="{Binding Accent}" FontSize="10" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding Title}" Foreground="#F1F5F9" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,3"/>
+                                                <TextBlock Text="{Binding Detail}" Foreground="#94A3B8" FontSize="13" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="{Binding FixText}" Tag="{Binding}" Click="Fix_Click" Style="{StaticResource FixButton}" Margin="18,0,0,0" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem x:Name="VbanInTab" Header="VBAN IN">
+                    <Grid Margin="10,12,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="External VBAN streams received by this PC. Traffic sent by this PC is excluded." Foreground="#94A3B8" Margin="2,0,0,10"/>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding IncomingPackets}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="LAST SEEN" Binding="{Binding LastSeenLabel}" Width="95"/>
+                                <DataGridTextColumn Header="TYPE" Binding="{Binding ProtocolLabel}" Width="80"/>
+                                <DataGridTextColumn Header="STREAM NAME · SPACES SHOWN AS DOTS" Binding="{Binding VisibleName}" Width="240"/>
+                                <DataGridTextColumn Header="SOURCE" Binding="{Binding SourceEndpoint}" Width="190"/>
+                                <DataGridTextColumn Header="DESTINATION" Binding="{Binding DestinationEndpoint}" Width="190"/>
+                                <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatLabel}" Width="*"/>
+                                <DataGridTextColumn Header="FRAME" Binding="{Binding FrameCounterLabel}" Width="90"/>
+                                <DataGridTextColumn Header="PACKETS" Binding="{Binding PacketCount}" Width="80"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="VbanOutTab" Header="VBAN OUT">
+                    <Grid Margin="10,12,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="VBAN streams sent by this PC. External incoming traffic is excluded." Foreground="#94A3B8" Margin="2,0,0,10"/>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding OutgoingPackets}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="LAST SEEN" Binding="{Binding LastSeenLabel}" Width="95"/>
+                                <DataGridTextColumn Header="TYPE" Binding="{Binding ProtocolLabel}" Width="80"/>
+                                <DataGridTextColumn Header="STREAM NAME · SPACES SHOWN AS DOTS" Binding="{Binding VisibleName}" Width="240"/>
+                                <DataGridTextColumn Header="SOURCE" Binding="{Binding SourceEndpoint}" Width="190"/>
+                                <DataGridTextColumn Header="DESTINATION" Binding="{Binding DestinationEndpoint}" Width="190"/>
+                                <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatLabel}" Width="*"/>
+                                <DataGridTextColumn Header="FRAME" Binding="{Binding FrameCounterLabel}" Width="90"/>
+                                <DataGridTextColumn Header="PACKETS" Binding="{Binding PacketCount}" Width="80"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="DevicesTab" Header="DEVICES">
+                    <Grid Margin="10,12,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                                                <Grid Margin="2,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Queries identification from actual configured and observed VBAN stream endpoints. No universal port is assumed." Foreground="#94A3B8"/>
+                                <TextBlock Text="{Binding DeviceDiscoveryStatus}" Foreground="#60A5FA" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="RESCAN DEVICES" Click="DeviceRescan_Click" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0"/>
+                        </Grid>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding Devices}" HorizontalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="DEVICE" Binding="{Binding DisplayName}" Width="170"/>
+                                <DataGridTextColumn Header="SOURCE" Binding="{Binding SourceDisplay}" Width="150"/>
+                                <DataGridTextColumn Header="FOUND BY" Binding="{Binding IdentityStatus}" Width="125"/>
+                                <DataGridTextColumn Header="STREAMS" Binding="{Binding StreamEvidence}" Width="260"/>
+                                <DataGridTextColumn Header="PORT EVIDENCE" Binding="{Binding PortEvidence}" Width="360"/>
+                                <DataGridTextColumn Header="HOST NAME" Binding="{Binding HostName}" Width="150"/>
+                                <DataGridTextColumn Header="PHYSICAL DEVICE" Binding="{Binding DeviceName}" Width="160"/>
+                                <DataGridTextColumn Header="MANUFACTURER" Binding="{Binding ManufacturerName}" Width="150"/>
+                                <DataGridTextColumn Header="APPLICATION" Binding="{Binding ApplicationDisplay}" Width="210"/>
+                                <DataGridTextColumn Header="DEVICE TYPE" Binding="{Binding DeviceType}" Width="210"/>
+                                <DataGridTextColumn Header="FEATURES" Binding="{Binding Features}" Width="190"/>
+                                <DataGridTextColumn Header="LANG" Binding="{Binding Language}" Width="60"/>
+                                <DataGridTextColumn Header="SAMPLE RATES" Binding="{Binding SampleRatesDisplay}" Width="230"/>
+                                <DataGridTextColumn Header="USER" Binding="{Binding UserName}" Width="120"/>
+                                <DataGridTextColumn Header="COMMENT" Binding="{Binding UserComment}" Width="220"/>
+                                <DataGridTextColumn Header="LAST SEEN" Binding="{Binding LastSeenDisplay}" Width="85"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="NetworkTab" Header="NETWORK">
+                    <Grid Margin="10,12,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="170"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="VBAN APPLICATION FIREWALL" Foreground="#F1F5F9" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock Text="Detected VoiceMeeter, VB-Audio Matrix and MacroButtons executables. The action allows all UDP traffic for that exact executable, inbound and outbound." Foreground="#94A3B8" Margin="0,3,0,8" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding VbanApplications}" HorizontalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="APPLICATION" Binding="{Binding DisplayName}" Width="210"/>
+                                <DataGridTextColumn Header="INSTALLED" Binding="{Binding InstallState}" Width="90"/>
+                                <DataGridTextColumn Header="PROCESS" Binding="{Binding RunState}" Width="100"/>
+                                <DataGridTextColumn Header="FIREWALL" Binding="{Binding FirewallState}" Width="150"/>
+                                <DataGridTextColumn Header="EXECUTABLE" Binding="{Binding ExecutablePath}" Width="*" MinWidth="320"/>
+                                <DataGridTemplateColumn Header="ACTION" Width="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="ALLOW APP IN + OUT" Tag="{Binding}" Click="ApplicationAllow_Click" IsEnabled="{Binding CanAllow}" Style="{StaticResource PrimaryButton}" Padding="10,6" FontSize="10"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                                                <Grid Grid.Row="2" Margin="0,12,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="90"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="STREAM PORTS — use a detected stream below, or enter any UDP port manually." Foreground="#94A3B8" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Column="1" Text="PORT" Foreground="#94A3B8" VerticalAlignment="Center" Margin="14,0,6,0"/>
+                            <TextBox x:Name="ManualPortBox" Grid.Column="2" Text="6980" Padding="7,5" VerticalContentAlignment="Center"/>
+                            <TextBlock Grid.Column="3" Text="REMOTE SCOPE" Foreground="#94A3B8" VerticalAlignment="Center" Margin="12,0,6,0"/>
+                            <TextBox x:Name="ManualScopeBox" Grid.Column="4" Text="LocalSubnet" Padding="7,5" VerticalContentAlignment="Center" ToolTip="LocalSubnet means only PCs on this local network can use the rule; it does not open the port to the public internet."/>
+                            <Button Grid.Column="5" Content="ALLOW MANUAL PORT IN + OUT" Click="ManualPortAllow_Click" Style="{StaticResource PrimaryButton}" Margin="10,0,0,0" Padding="10,6" FontSize="10"/>
+                        </Grid>
+                        <DataGrid Grid.Row="3" ItemsSource="{Binding NetworkChecks}" HorizontalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="SLOT" Binding="{Binding Slot}" Width="65"/>
+                                <DataGridTextColumn Header="DIRECTION" Binding="{Binding DirectionLabel}" Width="90"/>
+                                <DataGridTextColumn Header="STREAM" Binding="{Binding VisibleName}" Width="150"/>
+                                <DataGridTextColumn Header="ENDPOINT" Binding="{Binding Endpoint}" Width="170"/>
+                                <DataGridTextColumn Header="TRAFFIC" Binding="{Binding Activity}" Width="110"/>
+                                <DataGridTextColumn Header="UDP LISTENER" Binding="{Binding Listener}" Width="125"/>
+                                <DataGridTextColumn Header="WINDOWS FIREWALL" Binding="{Binding FirewallState}" Width="175"/>
+                                <DataGridTextColumn Header="DIAGNOSIS" Binding="{Binding Explanation}" Width="*" MinWidth="280"/>
+                                <DataGridTemplateColumn Header="ACTION" Width="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="ALLOW PORT IN + OUT" Tag="{Binding}" Click="NetworkAllow_Click" Style="{StaticResource PrimaryButton}" Padding="10,6" FontSize="10"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+                <TabItem x:Name="PeersTab" Header="PEERS">
+                    <Grid Margin="10,12,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Secure two-PC comparison" Foreground="#F1F5F9" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Text="Discovery pings contain no diagnostic data. Compare the six-digit code and confirm on both PCs before encrypted stream information is exchanged." Foreground="#94A3B8" Margin="0,4,16,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="OPEN PEER FIREWALL" Click="PeerFirewall_Click" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Text="{Binding PeerStatus}" Foreground="#60A5FA" Margin="2,10,0,10"/>
+                        <DataGrid x:Name="PeerGrid" Grid.Row="2" ItemsSource="{Binding Peers}" HorizontalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="STATUS" Binding="{Binding State}" Width="105"/>
+                                <DataGridTextColumn Header="PEER" Binding="{Binding DisplayName}" Width="190"/>
+                                <DataGridTextColumn Header="IP ADDRESS" Binding="{Binding IpAddress}" Width="135"/>
+                                <DataGridTextColumn Header="VERIFY CODE" Binding="{Binding VerificationCode}" Width="105"/>
+                                <DataGridTextColumn Header="REMOTE STREAMS" Binding="{Binding StreamSummary}" Width="230"/>
+                                <DataGridTextColumn Header="PATH COMPARISON" Binding="{Binding Comparison}" Width="300"/>
+                                <DataGridTextColumn Header="LINK TEST RESULT" Binding="{Binding TestResult}" Width="*" MinWidth="430"/>
+                                <DataGridTextColumn Header="LAST SEEN" Binding="{Binding LastSeenDisplay}" Width="85"/>
+                                <DataGridTemplateColumn Header="ACTIONS" Width="285">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="PAIR" Tag="{Binding}" Click="PeerPair_Click" Padding="10,6" FontSize="10" Margin="0,0,6,0">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding State}" Value="DISCOVERED"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="CONFIRM CODE" Tag="{Binding}" Click="PeerConfirm_Click" Padding="10,6" FontSize="10">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding State}" Value="VERIFY CODE"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="TEST LINK" Tag="{Binding}" Click="PeerTest_Click" IsEnabled="{Binding CanTest}" Style="{StaticResource PrimaryButton}" Padding="10,6" FontSize="10" Margin="6,0,0,0"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="VoicemeeterInTab" Header="VOICEMEETER IN">
+                    <Grid Margin="10,12,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Configured VoiceMeeter receivers. Compare IP FROM, port and exact stream name with VBAN IN." Foreground="#94A3B8" Margin="2,0,0,10"/>
+                        <DataGrid x:Name="IncomingGrid" Grid.Row="1" ItemsSource="{Binding IncomingStreams}" MouseDoubleClick="IncomingGrid_DoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="SLOT" Binding="{Binding Slot}" Width="70"/>
+                                <DataGridTextColumn Header="STATE" Binding="{Binding Status}" Width="70"/>
+                                <DataGridTextColumn Header="STREAM NAME · SPACES SHOWN AS DOTS" Binding="{Binding VisibleName}" Width="*"/>
+                                <DataGridTextColumn Header="IP FROM" Binding="{Binding IpAddress}" Width="180"/>
+                                <DataGridTextColumn Header="UDP PORT" Binding="{Binding Port}" Width="100"/>
+                                <DataGridTextColumn Header="RATE" Binding="{Binding SampleRate}" Width="90"/>
+                                <DataGridTextColumn Header="CH" Binding="{Binding Channels}" Width="60"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                                                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                            <Button Content="DIAGNOSE SELECTED" Click="DiagnoseIncoming_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"/>
+                            <Button Content="EDIT SELECTED INPUT" Click="EditIncoming_Click" Style="{StaticResource PrimaryButton}"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="VoicemeeterOutTab" Header="VOICEMEETER OUT">
+                    <Grid Margin="10,12,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Configured VoiceMeeter senders. Compare IP TO, port and exact stream name with VBAN OUT." Foreground="#94A3B8" Margin="2,0,0,10"/>
+                        <DataGrid x:Name="OutgoingGrid" Grid.Row="1" ItemsSource="{Binding OutgoingStreams}" MouseDoubleClick="OutgoingGrid_DoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="SLOT" Binding="{Binding Slot}" Width="70"/>
+                                <DataGridTextColumn Header="STATE" Binding="{Binding Status}" Width="70"/>
+                                <DataGridTextColumn Header="STREAM NAME · SPACES SHOWN AS DOTS" Binding="{Binding VisibleName}" Width="*"/>
+                                <DataGridTextColumn Header="IP TO" Binding="{Binding IpAddress}" Width="180"/>
+                                <DataGridTextColumn Header="UDP PORT" Binding="{Binding Port}" Width="100"/>
+                                <DataGridTextColumn Header="RATE" Binding="{Binding SampleRate}" Width="90"/>
+                                <DataGridTextColumn Header="CH" Binding="{Binding Channels}" Width="60"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                                                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                            <Button Content="DIAGNOSE SELECTED" Click="DiagnoseOutgoing_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"/>
+                            <Button Content="EDIT SELECTED OUTPUT" Click="EditOutgoing_Click" Style="{StaticResource PrimaryButton}"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="AllTrafficTab" Header="ALL TRAFFIC">
+                    <Grid Margin="10,12,10,10">
+                        <DataGrid ItemsSource="{Binding ObservedPackets}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="DIRECTION" Binding="{Binding DirectionLabel}" Width="95"/>
+                                <DataGridTextColumn Header="LAST SEEN" Binding="{Binding LastSeenLabel}" Width="95"/>
+                                <DataGridTextColumn Header="TYPE" Binding="{Binding ProtocolLabel}" Width="80"/>
+                                <DataGridTextColumn Header="STREAM NAME · SPACES SHOWN AS DOTS" Binding="{Binding VisibleName}" Width="220"/>
+                                <DataGridTextColumn Header="NETWORK ROUTE" Binding="{Binding NetworkRoute}" Width="*"/>
+                                <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatLabel}" Width="220"/>
+                                <DataGridTextColumn Header="FRAME" Binding="{Binding FrameCounterLabel}" Width="90"/>
+                                <DataGridTextColumn Header="PACKETS" Binding="{Binding PacketCount}" Width="80"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Border>
+
+        <Border Grid.Row="4" Background="#0D1422" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="28,11">
+            <TextBlock Text="{Binding CaptureStatus}" Foreground="#64748B" FontSize="12"/>
+        </Border>
+    </Grid>
+</Window>

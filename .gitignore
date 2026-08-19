@@ -1,0 +1,26 @@
+.vs/
+**/bin/
+**/obj/
+artifacts/
+publish/
+TestResults/
+
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.log
+
+# Local captures, reports, and archives
+*.pcap
+*.pcapng
+*.etl
+*.zip
+
+# Local settings and secrets
+appsettings.*.local.json
+*.secrets.json
+.env
+.env.*
+!.env.example
